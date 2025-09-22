@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Tracker - Manage Your Finances</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-credit-card"></i>
+                <span>PaymentTracker</span>
+            </div>
+            <div class="nav-menu" id="navMenu">
+                <a href="#dashboard" class="nav-link active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+                <a href="#payments" class="nav-link">
+                    <i class="fas fa-money-bill-wave"></i>
+                    Payments
+                </a>
+                <a href="#recipients" class="nav-link">
+                    <i class="fas fa-users"></i>
+                    Recipients
+                </a>
+                <a href="#reports" class="nav-link">
+                    <i class="fas fa-chart-bar"></i>
+                    Reports
+                </a>
+            </div>
+            <div class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="container">
+                <h1 class="section-title">Dashboard</h1>
+                
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="card">
+                        <div class="card-icon income">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3>Total Income</h3>
+                            <p class="amount">$12,450.00</p>
+                            <span class="percentage positive">+12.5%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon expense">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3>Total Expenses</h3>
+                            <p class="amount">$8,230.00</p>
+                            <span class="percentage negative">-5.2%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon balance">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3>Current Balance</h3>
+                            <p class="amount">$4,220.00</p>
+                            <span class="percentage neutral">+7.3%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon pending">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3>Pending</h3>
+                            <p class="amount">$580.00</p>
+                            <span class="percentage">3 items</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Monthly Overview</h3>
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h3>Payment Categories</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="recent-transactions">
+                    <div class="section-header">
+                        <h3>Recent Transactions</h3>
+                        <button class="btn btn-primary" onclick="showAddPaymentModal()">
+                            <i class="fas fa-plus"></i>
+                            Add Payment
+                        </button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsTableBody">
+                                <!-- Transactions will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Payments Section -->
+        <section id="payments" class="section">
+            <div class="container">
+                <h1 class="section-title">Payment Management</h1>
+                
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="categoryFilter">Category:</label>
+                        <select id="categoryFilter">
+                            <option value="">All Categories</option>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                            <option value="utilities">Utilities</option>
+                            <option value="food">Food</option>
+                            <option value="transport">Transport</option>
+                            <option value="entertainment">Entertainment</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="statusFilter">Status:</label>
+                        <select id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="completed">Completed</option>
+                            <option value="pending">Pending</option>
+                            <option value="failed">Failed</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="dateRange">Date Range:</label>
+                        <input type="date" id="startDate">
+                        <span>to</span>
+                        <input type="date" id="endDate">
+                    </div>
+                    
+                    <button class="btn btn-secondary" onclick="filterPayments()">
+                        <i class="fas fa-filter"></i>
+                        Filter
+                    </button>
+                </div>
+
+                <div class="payments-list" id="paymentsList">
+                    <!-- Payment items will be populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Recipients Section -->
+        <section id="recipients" class="section">
+            <div class="container">
+                <h1 class="section-title">Recipients</h1>
+                
+                <div class="section-header">
+                    <button class="btn btn-primary" onclick="showAddRecipientModal()">
+                        <i class="fas fa-plus"></i>
+                        Add Recipient
+                    </button>
+                </div>
+                
+                <div class="recipients-grid" id="recipientsGrid">
+                    <!-- Recipient cards will be populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section">
+            <div class="container">
+                <h1 class="section-title">Reports & Analytics</h1>
+                
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>Spending by Category</h3>
+                        <canvas id="spendingByCategory"></canvas>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3>Income vs Expenses</h3>
+                        <canvas id="incomeVsExpenses"></canvas>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3>Monthly Trends</h3>
+                        <canvas id="monthlyTrends"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Payment Modal -->
+    <div id="addPaymentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Payment</h3>
+                <span class="close" onclick="closeModal('addPaymentModal')">&times;</span>
+            </div>
+            <form id="addPaymentForm" onsubmit="addPayment(event)">
+                <div class="form-group">
+                    <label for="paymentDescription">Description</label>
+                    <input type="text" id="paymentDescription" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="paymentAmount">Amount</label>
+                    <input type="number" id="paymentAmount" step="0.01" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="paymentCategory">Category</label>
+                    <select id="paymentCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                        <option value="utilities">Utilities</option>
+                        <option value="food">Food</option>
+                        <option value="transport">Transport</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="healthcare">Healthcare</option>
+                        <option value="education">Education</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="paymentDate">Date</label>
+                    <input type="date" id="paymentDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="paymentRecipient">Recipient</label>
+                    <select id="paymentRecipient">
+                        <option value="">Select Recipient</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="paymentStatus">Status</label>
+                    <select id="paymentStatus" required>
+                        <option value="completed">Completed</option>
+                        <option value="pending">Pending</option>
+                        <option value="failed">Failed</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="paymentNotes">Notes</label>
+                    <textarea id="paymentNotes" rows="3"></textarea>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addPaymentModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Recipient Modal -->
+    <div id="addRecipientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Recipient</h3>
+                <span class="close" onclick="closeModal('addRecipientModal')">&times;</span>
+            </div>
+            <form id="addRecipientForm" onsubmit="addRecipient(event)">
+                <div class="form-group">
+                    <label for="recipientName">Name</label>
+                    <input type="text" id="recipientName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="recipientEmail">Email</label>
+                    <input type="email" id="recipientEmail">
+                </div>
+                
+                <div class="form-group">
+                    <label for="recipientPhone">Phone</label>
+                    <input type="tel" id="recipientPhone">
+                </div>
+                
+                <div class="form-group">
+                    <label for="recipientType">Type</label>
+                    <select id="recipientType" required>
+                        <option value="">Select Type</option>
+                        <option value="individual">Individual</option>
+                        <option value="business">Business</option>
+                        <option value="utility">Utility Company</option>
+                        <option value="government">Government</option>
+                    </select>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addRecipientModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Recipient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
