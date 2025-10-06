@@ -4,6 +4,9 @@
 let transactions = [];
 let recipients = [];
 let charts = {};
+let authToken = null;
+let currentUserId = null;
+const API_BASE = (window.API_BASE_OVERRIDE || '') || 'http://localhost:4000';
 
 // Sample data for demonstration
 const sampleTransactions = [
@@ -102,6 +105,9 @@ function initializeApp() {
     
     // Initialize navigation
     initializeNavigation();
+
+    // Initialize auth UI
+    initializeAuth();
     
     // Initialize charts
     initializeCharts();
@@ -124,6 +130,160 @@ function initializeApp() {
             closeModal(event.target.id);
         }
     });
+}
+
+function initializeAuth() {
+    const btnShowLogin = document.getElementById('btnShowLogin');
+    const btnShowSignup = document.getElementById('btnShowSignup');
+    const btnLogout = document.getElementById('btnLogout');
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+
+    if (btnShowLogin) btnShowLogin.onclick = () => document.getElementById('loginModal').classList.add('show');
+    if (btnShowSignup) btnShowSignup.onclick = () => document.getElementById('signupModal').classList.add('show');
+    if (btnLogout) btnLogout.onclick = logout;
+
+    if (loginForm) loginForm.onsubmit = handleLogin;
+    if (signupForm) signupForm.onsubmit = handleSignup;
+
+    // Full-screen forms
+    const loginFormFull = document.getElementById('loginFormFull');
+    const signupFormFull = document.getElementById('signupFormFull');
+    const switchToSignup = document.getElementById('switchToSignup');
+    const switchToLogin = document.getElementById('switchToLogin');
+    if (loginFormFull) loginFormFull.onsubmit = (e) => handleLogin(e, true);
+    if (signupFormFull) signupFormFull.onsubmit = (e) => handleSignup(e, true);
+    if (switchToSignup) switchToSignup.onclick = () => { loginFormFull.style.display = 'none'; signupFormFull.style.display = 'block'; };
+    if (switchToLogin) switchToLogin.onclick = () => { signupFormFull.style.display = 'none'; loginFormFull.style.display = 'block'; };
+
+    // Restore token
+    const saved = localStorage.getItem('pt_token');
+    if (saved) {
+        authToken = saved;
+        const payload = decodeJwtPayload(authToken);
+        if (payload && payload.uid) {
+            currentUserId = payload.uid;
+            setAuthedUI(true);
+            // Load server-driven data
+            fetchCategories();
+            fetchBills();
+        }
+    }
+
+    // Show auth screen if not authenticated
+    toggleAppVisibility(Boolean(currentUserId));
+}
+
+function setAuthedUI(isAuthed) {
+    const authActions = document.getElementById('authActions');
+    const authUser = document.getElementById('authUser');
+    const emailSpan = document.getElementById('authUserEmail');
+    if (isAuthed) {
+        if (authActions) authActions.style.display = 'none';
+        if (authUser) authUser.style.display = 'flex';
+        if (emailSpan) emailSpan.textContent = `User #${currentUserId}`;
+    } else {
+        if (authActions) authActions.style.display = 'flex';
+        if (authUser) authUser.style.display = 'none';
+        if (emailSpan) emailSpan.textContent = '';
+    }
+    toggleAppVisibility(isAuthed);
+}
+
+function toggleAppVisibility(showApp) {
+    const authScreen = document.getElementById('authScreen');
+    const navbar = document.getElementById('appNavbar');
+    const main = document.getElementById('appMain');
+    if (showApp) {
+        if (authScreen) authScreen.style.display = 'none';
+        if (navbar) navbar.style.display = 'block';
+        if (main) main.style.display = 'block';
+        // Ensure scroll works only on main
+        document.body.style.overflow = 'auto';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+        if (authScreen) authScreen.style.display = 'grid';
+        if (navbar) navbar.style.display = 'none';
+        if (main) main.style.display = 'none';
+        // Lock scroll to auth screen
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function decodeJwtPayload(token) {
+    try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+        return JSON.parse(jsonPayload);
+    } catch (e) {
+        return null;
+    }
+}
+
+async function handleSignup(e, isFull = false) {
+    e.preventDefault();
+    const get = (id) => document.getElementById(id)?.value;
+    const body = {
+        firstName: (isFull ? get('signupFirstFull') : get('signupFirst')) || null,
+        lastName: (isFull ? get('signupLastFull') : get('signupLast')) || null,
+        phone: (isFull ? get('signupPhoneFull') : get('signupPhone')) || null,
+        email: (isFull ? get('signupEmailFull') : get('signupEmail')),
+        username: (isFull ? get('signupUsernameFull') : get('signupUsername')),
+        password: (isFull ? get('signupPasswordFull') : get('signupPassword'))
+    };
+    try {
+        const res = await fetch(`${API_BASE}/api/auth/signup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Signup failed');
+        showNotification('Signup successful. Please login.', 'success');
+        if (isFull) {
+            document.getElementById('switchToLogin')?.click();
+        } else {
+            closeModal('signupModal');
+            const u = document.getElementById('loginUsername'); if (u) u.value = body.username;
+        }
+    } catch (err) {
+        showNotification(err.message, 'error');
+    }
+}
+
+async function handleLogin(e, isFull = false) {
+    e.preventDefault();
+    const get = (id) => document.getElementById(id)?.value;
+    const body = {
+        username: isFull ? get('loginUsernameFull') : get('loginUsername'),
+        password: isFull ? get('loginPasswordFull') : get('loginPassword')
+    };
+    try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        authToken = data.token;
+        localStorage.setItem('pt_token', authToken);
+        const payload = decodeJwtPayload(authToken);
+        currentUserId = payload?.uid || null;
+        setAuthedUI(true);
+        if (isFull) {
+            // hide auth screen
+            toggleAppVisibility(true);
+        } else {
+            closeModal('loginModal');
+        }
+        showNotification('Logged in', 'success');
+        await fetchCategories();
+        await fetchBills();
+    } catch (err) {
+        showNotification(err.message, 'error');
+    }
+}
+
+function logout() {
+    authToken = null;
+    currentUserId = null;
+    localStorage.removeItem('pt_token');
+    setAuthedUI(false);
+    showNotification('Logged out', 'info');
 }
 
 // Navigation functions
@@ -503,6 +663,7 @@ function addPayment(event) {
         date: document.getElementById('paymentDate').value,
         recipient: document.getElementById('paymentRecipient').value,
         status: document.getElementById('paymentStatus').value,
+        paymentMethod: document.getElementById('paymentMethod').value,
         notes: document.getElementById('paymentNotes').value
     };
     
@@ -513,6 +674,23 @@ function addPayment(event) {
     
     transactions.push(payment);
     
+    // If logged-in, also persist to backend as a Bill
+    if (authToken && currentUserId) {
+        const billBody = {
+            userId: currentUserId,
+            categoryId: Number(payment.category),
+            amount: payment.amount,
+            billDate: payment.date,
+            vendorName: payment.recipient || 'Unknown',
+            paymentMethod: payment.paymentMethod
+        };
+        fetch(`${API_BASE}/api/bills`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+            body: JSON.stringify(billBody)
+        }).then(r => r.json()).then(() => fetchBills()).catch(() => {});
+    }
+
     // Reset form and close modal
     event.target.reset();
     document.getElementById('paymentDate').valueAsDate = new Date();
@@ -735,6 +913,49 @@ function formatDate(dateString) {
         month: 'short',
         day: 'numeric'
     });
+}
+
+async function fetchCategories() {
+    try {
+        const res = await fetch(`${API_BASE}/api/categories`);
+        const data = await res.json();
+        if (!Array.isArray(data)) return;
+        const options = ['<option value="">Select Category</option>']
+            .concat(data.map(c => `<option value="${c.category_id}">${c.category_name}</option>`));
+        const filterOptions = ['<option value="">All Categories</option>']
+            .concat(data.map(c => `<option value="${c.category_id}">${c.category_name}</option>`));
+        const paymentCategory = document.getElementById('paymentCategory');
+        const categoryFilter = document.getElementById('categoryFilter');
+        if (paymentCategory) paymentCategory.innerHTML = options.join('');
+        if (categoryFilter) categoryFilter.innerHTML = filterOptions.join('');
+    } catch (e) {
+        // Ignore silently; app still works with local categories
+    }
+}
+
+async function fetchBills() {
+    if (!currentUserId) return;
+    try {
+        const res = await fetch(`${API_BASE}/api/bills?userId=${encodeURIComponent(currentUserId)}`);
+        const data = await res.json();
+        if (!Array.isArray(data)) return;
+        // Map backend bills into local transaction shape
+        transactions = data.map(b => ({
+            id: b.bill_id || Date.now() + Math.random(),
+            description: b.vendor_name || 'Bill',
+            amount: Number(b.amount),
+            category: String(b.category_id),
+            date: (b.bill_date || '').substring(0, 10),
+            recipient: b.vendor_name || '',
+            status: 'completed',
+            notes: '',
+            paymentMethod: b.payment_method
+        }));
+        updateDashboard();
+        loadTransactions();
+    } catch (e) {
+        // Ignore; fallback to local data
+    }
 }
 
 function showNotification(message, type = 'info') {

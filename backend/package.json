@@ -1,0 +1,24 @@
+{
+  "name": "payment-tracker-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --env-file=.env --watch src/server.js",
+    "start": "node --env-file=.env src/server.js",
+    "db:setup": "node --env-file=.env src/scripts/run-sql.js sql/schema.sql sql/seed.sql",
+    "db:reset": "node --env-file=.env src/scripts/run-sql.js sql/drop.sql sql/schema.sql sql/seed.sql"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.11.3"
+  }
+}
+
+
+

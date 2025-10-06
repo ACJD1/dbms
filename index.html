@@ -9,8 +9,59 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
+    <!-- Auth Screen (shown before login) -->
+    <section id="authScreen" class="auth-screen" style="display:none">
+        <div class="auth-card">
+            <div class="auth-brand"><i class="fas fa-credit-card"></i> PaymentTracker</div>
+            <h1>Welcome back</h1>
+            <p class="auth-sub">Log in to manage your bills and balances</p>
+            <form id="loginFormFull" class="auth-form">
+                <div class="form-group">
+                    <label for="loginUsernameFull">Username</label>
+                    <input id="loginUsernameFull" type="text" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPasswordFull">Password</label>
+                    <input id="loginPasswordFull" type="password" required>
+                </div>
+                <button class="btn btn-primary" type="submit" style="width:100%">Login</button>
+                <button class="btn btn-secondary" type="button" id="switchToSignup" style="width:100%">Create an account</button>
+            </form>
+            <form id="signupFormFull" class="auth-form" style="display:none">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="signupFirstFull">First name</label>
+                        <input id="signupFirstFull" type="text">
+                    </div>
+                    <div class="form-group">
+                        <label for="signupLastFull">Last name</label>
+                        <input id="signupLastFull" type="text">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="signupPhoneFull">Phone</label>
+                    <input id="signupPhoneFull" type="tel">
+                </div>
+                <div class="form-group">
+                    <label for="signupEmailFull">Email</label>
+                    <input id="signupEmailFull" type="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupUsernameFull">Username</label>
+                    <input id="signupUsernameFull" type="text" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupPasswordFull">Password</label>
+                    <input id="signupPasswordFull" type="password" required>
+                </div>
+                <button class="btn btn-primary" type="submit" style="width:100%">Sign up</button>
+                <button class="btn btn-secondary" type="button" id="switchToLogin" style="width:100%">Back to Login</button>
+            </form>
+        </div>
+    </section>
+
     <!-- Navigation -->
-    <nav class="navbar">
+    <nav class="navbar" id="appNavbar" style="display:none">
         <div class="nav-container">
             <div class="nav-brand">
                 <i class="fas fa-credit-card"></i>
@@ -34,6 +85,14 @@
                     Reports
                 </a>
             </div>
+            <div class="auth-actions" id="authActions">
+                <button class="btn btn-secondary" id="btnShowLogin">Login</button>
+                <button class="btn btn-primary" id="btnShowSignup">Sign up</button>
+            </div>
+            <div class="auth-user" id="authUser" style="display:none">
+                <span id="authUserEmail" style="margin-right:0.5rem"></span>
+                <button class="btn btn-secondary" id="btnLogout">Logout</button>
+            </div>
             <div class="nav-toggle" id="navToggle">
                 <i class="fas fa-bars"></i>
             </div>
@@ -41,7 +100,7 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="main-content">
+    <main class="main-content" id="appMain" style="display:none">
         <!-- Dashboard Section -->
         <section id="dashboard" class="section active">
             <div class="container">
@@ -148,12 +207,6 @@
                         <label for="categoryFilter">Category:</label>
                         <select id="categoryFilter">
                             <option value="">All Categories</option>
-                            <option value="income">Income</option>
-                            <option value="expense">Expense</option>
-                            <option value="utilities">Utilities</option>
-                            <option value="food">Food</option>
-                            <option value="transport">Transport</option>
-                            <option value="entertainment">Entertainment</option>
                         </select>
                     </div>
                     
@@ -251,20 +304,22 @@
                     <label for="paymentCategory">Category</label>
                     <select id="paymentCategory" required>
                         <option value="">Select Category</option>
-                        <option value="income">Income</option>
-                        <option value="expense">Expense</option>
-                        <option value="utilities">Utilities</option>
-                        <option value="food">Food</option>
-                        <option value="transport">Transport</option>
-                        <option value="entertainment">Entertainment</option>
-                        <option value="healthcare">Healthcare</option>
-                        <option value="education">Education</option>
                     </select>
                 </div>
                 
                 <div class="form-group">
                     <label for="paymentDate">Date</label>
                     <input type="date" id="paymentDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="paymentMethod">Payment Method</label>
+                    <select id="paymentMethod" required>
+                        <option value="cash">Cash</option>
+                        <option value="card">Card</option>
+                        <option value="upi">UPI</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                    </select>
                 </div>
                 
                 <div class="form-group">
@@ -333,6 +388,70 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick="closeModal('addRecipientModal')">Cancel</button>
                     <button type="submit" class="btn btn-primary">Add Recipient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Auth: Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Login</h3>
+                <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">Username</label>
+                    <input id="loginUsername" type="text" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input id="loginPassword" type="password" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('loginModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Auth: Signup Modal -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Sign up</h3>
+                <span class="close" onclick="closeModal('signupModal')">&times;</span>
+            </div>
+            <form id="signupForm">
+                <div class="form-group">
+                    <label for="signupFirst">First name</label>
+                    <input id="signupFirst" type="text">
+                </div>
+                <div class="form-group">
+                    <label for="signupLast">Last name</label>
+                    <input id="signupLast" type="text">
+                </div>
+                <div class="form-group">
+                    <label for="signupPhone">Phone</label>
+                    <input id="signupPhone" type="tel">
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">Email</label>
+                    <input id="signupEmail" type="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupUsername">Username</label>
+                    <input id="signupUsername" type="text" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <input id="signupPassword" type="password" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('signupModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create account</button>
                 </div>
             </form>
         </div>

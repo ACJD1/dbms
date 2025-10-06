@@ -9,29 +9,90 @@
     <title>Payment Tracker - Mobile Optimized</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        /* Modern CSS Variables for Theme */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-light: 0 8px 32px rgba(31, 38, 135, 0.15);
+            --shadow-medium: 0 12px 40px rgba(31, 38, 135, 0.25);
+            --shadow-heavy: 0 20px 60px rgba(31, 38, 135, 0.35);
+            --border-radius: 20px;
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-medium: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
         /* Mobile-specific optimizations */
         * {
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
+            box-sizing: border-box;
         }
         
         body {
             -webkit-text-size-adjust: none;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            width: 100vw;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
         
         .mobile-touch {
             min-height: 44px;
             padding: 12px 16px;
             font-size: 16px;
+            border: none;
+            outline: none;
         }
         
         .mobile-card {
-            border-radius: 16px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: var(--border-radius);
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-light);
+            transition: all var(--transition-medium);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mobile-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left var(--transition-slow);
+        }
+        
+        .mobile-card:hover::before {
+            left: 100%;
+        }
+        
+        .mobile-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-medium);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .mobile-card:active {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-light);
         }
         
         .bottom-nav {
@@ -39,10 +100,22 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: white;
-            border-top: 1px solid #e5e7eb;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-border);
             z-index: 1000;
             padding: 8px 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: var(--shadow-light);
+            border-radius: 24px 24px 0 0;
+            margin: 0 8px;
+            width: calc(100% - 16px);
+            max-width: 500px;
+            left: 50%;
+            transform: translateX(-50%);
         }
         
         .bottom-nav-item {
@@ -52,23 +125,61 @@
             align-items: center;
             padding: 8px 4px;
             text-decoration: none;
-            color: #6b7280;
+            color: rgba(255, 255, 255, 0.6);
             font-size: 12px;
-            transition: color 0.2s;
+            transition: all var(--transition-fast);
+            text-align: center;
+            position: relative;
+            border-radius: 16px;
+            margin: 0 4px;
+        }
+        
+        .bottom-nav-item:hover {
+            color: #60a5fa;
+            background: rgba(96, 165, 250, 0.1);
+            transform: translateY(-2px);
         }
         
         .bottom-nav-item.active {
             color: #3b82f6;
+            background: rgba(59, 130, 246, 0.2);
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .bottom-nav-item.active::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: #3b82f6;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
         }
         
         .bottom-nav-item i {
             font-size: 20px;
             margin-bottom: 4px;
+            transition: all var(--transition-fast);
+        }
+        
+        .bottom-nav-item:hover i {
+            transform: scale(1.1);
+        }
+        
+        .bottom-nav-item.active i {
+            transform: scale(1.2);
+            filter: drop-shadow(0 2px 4px rgba(59, 130, 246, 0.4));
         }
         
         .main-content {
             padding-bottom: 80px;
             padding-top: 60px;
+            max-width: 100%;
+            margin: 0 auto;
         }
         
         .mobile-header {
@@ -76,10 +187,22 @@
             top: 0;
             left: 0;
             right: 0;
-            background: white;
-            border-bottom: 1px solid #e5e7eb;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
             z-index: 999;
             padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-light);
+            transition: all var(--transition-fast);
+        }
+        
+        .mobile-header:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-bottom-color: rgba(255, 255, 255, 0.3);
         }
         
         .swipe-hint {
@@ -92,44 +215,177 @@
             border-radius: 20px;
             font-size: 12px;
             z-index: 100;
+            text-align: center;
         }
         
         .chart-container {
             position: relative;
             height: 250px;
             margin: 16px 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
         
         .quick-action-btn {
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            background: var(--primary-gradient);
             color: white;
             border-radius: 50px;
             padding: 16px 24px;
             font-weight: 600;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-            transition: transform 0.2s;
+            box-shadow: var(--shadow-medium);
+            transition: all var(--transition-fast);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            transform: translateY(0);
+        }
+        
+        .quick-action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left var(--transition-medium);
+        }
+        
+        .quick-action-btn:hover::before {
+            left: 100%;
+        }
+        
+        .quick-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-heavy);
         }
         
         .quick-action-btn:active {
-            transform: scale(0.95);
+            transform: translateY(0) scale(0.98);
+            box-shadow: var(--shadow-light);
         }
         
+        /* Modern button variants */
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 25px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all var(--transition-fast);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-secondary {
+            background: var(--glass-bg);
+            color: white;
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-primary:hover, .btn-secondary:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        /* Enhanced Animations */
         .fade-in { 
-            animation: fadeIn 0.3s ease-in; 
+            animation: fadeIn var(--transition-medium) ease-out; 
         }
         
         @keyframes fadeIn { 
-            from { opacity: 0; } 
-            to { opacity: 1; } 
+            from { 
+                opacity: 0; 
+                transform: translateY(10px);
+            } 
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            } 
         }
         
         .slide-up { 
-            animation: slideUp 0.3s ease-out; 
+            animation: slideUp var(--transition-medium) ease-out; 
         }
         
         @keyframes slideUp { 
-            from { transform: translateY(20px); opacity: 0; } 
-            to { transform: translateY(0); opacity: 1; } 
+            from { 
+                transform: translateY(30px); 
+                opacity: 0; 
+            } 
+            to { 
+                transform: translateY(0); 
+                opacity: 1; 
+            } 
+        }
+        
+        .slide-left { 
+            animation: slideLeft var(--transition-medium) ease-out; 
+        }
+        
+        @keyframes slideLeft { 
+            from { 
+                transform: translateX(30px); 
+                opacity: 0; 
+            } 
+            to { 
+                transform: translateX(0); 
+                opacity: 1; 
+            } 
+        }
+        
+        .scale-in { 
+            animation: scaleIn var(--transition-medium) ease-out; 
+        }
+        
+        @keyframes scaleIn { 
+            from { 
+                transform: scale(0.9); 
+                opacity: 0; 
+            } 
+            to { 
+                transform: scale(1); 
+                opacity: 1; 
+            } 
+        }
+        
+        .bounce-in { 
+            animation: bounceIn var(--transition-slow) ease-out; 
+        }
+        
+        @keyframes bounceIn { 
+            0% { 
+                transform: scale(0.3); 
+                opacity: 0; 
+            } 
+            50% { 
+                transform: scale(1.05); 
+            } 
+            70% { 
+                transform: scale(0.9); 
+            } 
+            100% { 
+                transform: scale(1); 
+                opacity: 1; 
+            } 
         }
         
         .pulse {
@@ -137,20 +393,201 @@
         }
         
         @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
+            0%, 100% { 
+                transform: scale(1);
+                opacity: 1; 
+            }
+            50% { 
+                transform: scale(1.05);
+                opacity: 0.8; 
+            }
+        }
+        
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        /* Loading Animations */
+        .loading-dots {
+            display: inline-block;
+        }
+        
+        .loading-dots::after {
+            content: '';
+            animation: loadingDots 1.5s infinite;
+        }
+        
+        @keyframes loadingDots {
+            0% { content: '.'; }
+            33% { content: '..'; }
+            66% { content: '...'; }
+            100% { content: '.'; }
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
         
         /* Prevent horizontal scroll */
         html, body {
             overflow-x: hidden;
             max-width: 100vw;
+            width: 100%;
+        }
+        
+        /* Center alignment fixes */
+        .min-h-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        
+        .flex {
+            display: flex;
+        }
+        
+        .items-center {
+            align-items: center;
+        }
+        
+        .justify-center {
+            justify-content: center;
+        }
+        
+        .justify-between {
+            justify-content: space-between;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .w-full {
+            width: 100%;
+        }
+        
+        .max-w-sm {
+            max-width: 384px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .space-y-8 > * + * {
+            margin-top: 2rem;
+        }
+        
+        .space-y-4 > * + * {
+            margin-top: 1rem;
+        }
+        
+        .space-y-3 > * + * {
+            margin-top: 0.75rem;
+        }
+        
+        .grid {
+            display: grid;
+        }
+        
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .grid-cols-1 {
+            grid-template-columns: repeat(1, 1fr);
+        }
+        
+        .gap-3 {
+            gap: 0.75rem;
+        }
+        
+        .gap-4 {
+            gap: 1rem;
+        }
+        
+        .px-4 {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        
+        .px-3 {
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+        }
+        
+        .py-3 {
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+        }
+        
+        .py-4 {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+        
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .mb-3 {
+            margin-bottom: 0.75rem;
+        }
+        
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+        
+        .mb-6 {
+            margin-bottom: 1.5rem;
+        }
+        
+        .mt-4 {
+            margin-top: 1rem;
+        }
+        
+        .mt-6 {
+            margin-top: 1.5rem;
         }
         
         /* Touch-friendly modals */
         .modal-backdrop {
             background: rgba(0, 0, 0, 0.5);
             backdrop-filter: blur(4px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
         }
         
         .modal-content {
@@ -160,39 +597,88 @@
             margin-bottom: 0;
             max-height: 90vh;
             overflow-y: auto;
+            width: 100%;
+            max-width: 500px;
+            padding: 1.5rem;
+        }
+        
+        /* Section alignment */
+        .section {
+            width: 100%;
+            max-width: 100%;
+        }
+        
+        /* Form alignment */
+        input, button {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* Chart alignment */
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        /* Responsive fixes */
+        @media (max-width: 640px) {
+            .px-4 {
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+            
+            .mobile-card {
+                border-radius: 12px;
+            }
+            
+            .chart-container {
+                height: 200px;
+            }
         }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
+    <!-- Modern Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="spinner mx-auto mb-4"></div>
+            <div class="text-white text-lg font-medium">
+                Loading PayTrack<span class="loading-dots"></span>
+            </div>
+            <div class="mt-2 text-white text-sm opacity-75">
+                Preparing your financial dashboard
+            </div>
+        </div>
+    </div>
     <!-- Login Screen -->
-    <div id="loginScreen" class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4">
+    <div id="loginScreen" class="min-h-screen bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 flex items-center justify-center px-4 hidden">
         <div class="w-full max-w-sm space-y-8">
-            <div class="text-center">
-                <div class="text-5xl mb-4">💰</div>
-                <h2 class="text-2xl font-bold text-gray-900 mb-2">PayTrack</h2>
-                <p class="text-gray-600 text-sm">Mobile Payment Tracker</p>
+            <div class="text-center scale-in">
+                <div class="text-6xl mb-6 float">💰</div>
+                <h2 class="text-3xl font-bold text-white mb-3">Welcome Back</h2>
+                <p class="text-blue-100 text-sm">Sign in to your financial dashboard</p>
             </div>
 
-            <div class="mobile-card p-6 fade-in">
-                <div id="loginError" class="hidden mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm"></div>
+            <div class="mobile-card p-8 slide-up">
+                <div id="loginError" class="hidden mb-4 p-3 bg-red-500 bg-opacity-20 border border-red-400 text-white rounded-lg text-sm backdrop-blur-sm"></div>
                 
-                <form id="loginForm" class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <form id="loginForm" class="space-y-6">
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-blue-100 mb-2">Email</label>
                         <input type="email" id="loginEmail" required 
-                               class="mobile-touch w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               class="mobile-touch w-full px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent backdrop-blur-sm transition-all duration-300"
                                placeholder="your@email.com">
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-blue-100 mb-2">Password</label>
                         <input type="password" id="loginPassword" required 
-                               class="mobile-touch w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               class="mobile-touch w-full px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent backdrop-blur-sm transition-all duration-300"
                                placeholder="••••••••">
                     </div>
 
                     <button type="submit" 
-                            class="w-full mobile-touch bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">
+                            class="w-full mobile-touch bg-white text-purple-700 rounded-lg font-semibold hover:bg-opacity-90 transition-all duration-300 transform hover:scale-105 active:scale-95">
                         Sign In
                     </button>
                 </form>
@@ -208,48 +694,48 @@
     </div>
 
     <!-- Signup Screen -->
-    <div id="signupScreen" class="hidden min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4">
+    <div id="signupScreen" class="hidden min-h-screen bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 flex items-center justify-center px-4">
         <div class="w-full max-w-sm space-y-8">
-            <div class="text-center">
-                <div class="text-5xl mb-4">💰</div>
-                <h2 class="text-2xl font-bold text-gray-900 mb-2">Create Account</h2>
-                <p class="text-gray-600 text-sm">Join PayTrack Mobile</p>
+            <div class="text-center scale-in">
+                <div class="text-6xl mb-6 float">🚀</div>
+                <h2 class="text-3xl font-bold text-white mb-3">Create Account</h2>
+                <p class="text-blue-100 text-sm">Start your financial journey</p>
             </div>
 
-            <div class="mobile-card p-6 fade-in">
-                <div id="signupError" class="hidden mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm"></div>
+            <div class="mobile-card p-8 slide-up">
+                <div id="signupError" class="hidden mb-4 p-3 bg-red-500 bg-opacity-20 border border-red-400 text-white rounded-lg text-sm backdrop-blur-sm"></div>
                 
-                <form id="signupForm" class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                <form id="signupForm" class="space-y-6">
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-blue-100 mb-2">Full Name</label>
                         <input type="text" id="signupName" required 
-                               class="mobile-touch w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               class="mobile-touch w-full px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent backdrop-blur-sm transition-all duration-300"
                                placeholder="John Doe">
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-blue-100 mb-2">Email</label>
                         <input type="email" id="signupEmail" required 
-                               class="mobile-touch w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                               placeholder="your@email.com">
+                               class="mobile-touch w-full px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent backdrop-blur-sm transition-all duration-300"
+                               placeholder="john@example.com">
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-blue-100 mb-2">Password</label>
                         <input type="password" id="signupPassword" required 
-                               class="mobile-touch w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                               placeholder="Min. 6 characters">
+                               class="mobile-touch w-full px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent backdrop-blur-sm transition-all duration-300"
+                               placeholder="Create password">
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-blue-100 mb-2">Confirm Password</label>
                         <input type="password" id="signupConfirmPassword" required 
-                               class="mobile-touch w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               class="mobile-touch w-full px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent backdrop-blur-sm transition-all duration-300"
                                placeholder="Repeat password">
                     </div>
 
                     <button type="submit" 
-                            class="w-full mobile-touch bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">
+                            class="w-full mobile-touch bg-white text-purple-700 rounded-lg font-semibold hover:bg-opacity-90 transition-all duration-300 transform hover:scale-105 active:scale-95">
                         Create Account
                     </button>
                 </form>
@@ -265,7 +751,7 @@
     </div>
 
     <!-- Main App -->
-    <div id="mainApp" class="hidden">
+    <div id="mainApp" class="hidden min-h-screen bg-gray-50">
         <!-- Mobile Header -->
         <div class="mobile-header">
             <div class="flex items-center justify-between">
@@ -282,12 +768,12 @@
             <!-- Dashboard Section -->
             <div id="dashboardSection" class="section">
                 <!-- Balance Warning -->
-                <div id="balanceWarning" class="hidden mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                <div id="balanceWarning" class="hidden mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
                     <div class="flex items-center">
-                        <i class="fas fa-exclamation-triangle text-red-600 mr-2"></i>
+                        <i class="fas fa-exclamation-triangle text-amber-600 mr-2"></i>
                         <div>
-                            <h3 class="text-red-800 font-semibold text-sm">Low Balance!</h3>
-                            <p class="text-red-700 text-xs">Below limit: $<span id="warningLimit">0</span></p>
+                            <h3 class="text-amber-800 font-semibold text-sm">Low Balance!</h3>
+                            <p class="text-amber-700 text-xs">Below limit: $<span id="warningLimit">0</span></p>
                         </div>
                     </div>
                 </div>
@@ -380,7 +866,7 @@
                     </div>
                     <div class="mobile-card p-4">
                         <div class="text-sm text-gray-600">Total Expenses</div>
-                        <div class="text-lg font-semibold text-red-600" id="totalExpenses">$0.00</div>
+                        <div class="text-lg font-semibold text-orange-600" id="totalExpenses">$0.00</div>
                     </div>
                     <div class="mobile-card p-4">
                         <div class="text-sm text-gray-600">Savings Rate</div>
@@ -498,6 +984,922 @@
     <!-- Modals Container -->
     <div id="modals"></div>
 
-    <script src="mobile_optimized.js"></script>
+    <script>
+        // Global variables
+        let currentUser = null;
+        let currentScreen = 'login';
+        let bills = [];
+        let categories = [];
+        let chart = null;
+
+        // Loading and initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check for existing user session
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                try {
+                    currentUser = JSON.parse(savedUser);
+                    loadUserData();
+                    // Auto-login and show main app
+                    setTimeout(() => {
+                        const loadingScreen = document.getElementById('loadingScreen');
+                        loadingScreen.style.opacity = '0';
+                        loadingScreen.style.transition = 'opacity 0.5s ease-out';
+                        setTimeout(() => {
+                            loadingScreen.style.display = 'none';
+                            document.getElementById('mainApp').classList.remove('hidden');
+                            document.getElementById('mainApp').classList.add('scale-in');
+                            showSection('dashboard');
+                            updateDashboard();
+                        }, 500);
+                    }, 2000);
+                    return; // Skip the normal login screen flow
+                } catch (error) {
+                    console.error('Error loading saved user session:', error);
+                }
+            }
+            
+            // Hide loading screen after 2 seconds
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loadingScreen');
+                loadingScreen.style.opacity = '0';
+                loadingScreen.style.transition = 'opacity 0.5s ease-out';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    document.getElementById('loginScreen').classList.remove('hidden');
+                    document.getElementById('loginScreen').classList.add('scale-in');
+                }, 500);
+            }, 2000);
+        });
+
+        // Enhanced screen transition function
+        function showScreen(screenName) {
+            // Hide all screens with fade out animation
+            const screens = ['loginScreen', 'signupScreen', 'mainApp'];
+            screens.forEach(screen => {
+                const element = document.getElementById(screen);
+                if (element && !element.classList.contains('hidden')) {
+                    element.style.opacity = '0';
+                    element.style.transform = 'translateY(20px)';
+                    element.style.transition = 'all 0.3s ease-out';
+                }
+            });
+
+            // Show target screen with fade in animation
+            setTimeout(() => {
+                screens.forEach(screen => {
+                    document.getElementById(screen).classList.add('hidden');
+                });
+                
+                const targetScreen = document.getElementById(screenName);
+                targetScreen.classList.remove('hidden');
+                targetScreen.style.opacity = '0';
+                targetScreen.style.transform = 'translateY(-20px)';
+                
+                setTimeout(() => {
+                    targetScreen.style.opacity = '1';
+                    targetScreen.style.transform = 'translateY(0)';
+                    targetScreen.style.transition = 'all 0.5s ease-out';
+                }, 50);
+                
+                currentScreen = screenName.replace('Screen', '').replace('mainApp', 'main');
+            }, 300);
+        }
+
+        // Authentication functions
+        function showLogin() {
+            showScreen('loginScreen');
+        }
+
+        function showSignup() {
+            showScreen('signupScreen');
+        }
+
+        // Login functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Simple validation
+            if (!email || !password) {
+                showLoginError('Please fill in all fields');
+                return;
+            }
+            
+            // Check if user exists (simulate authentication)
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                loadUserData();
+                showScreen('mainApp');
+                // Show dashboard section by default
+                setTimeout(() => {
+                    showSection('dashboard');
+                }, 400);
+                updateDashboard();
+            } else {
+                showLoginError('Invalid email or password');
+            }
+        });
+
+        // Signup functionality
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            
+            // Validation
+            if (!name || !email || !password || !confirmPassword) {
+                showSignupError('Please fill in all fields');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showSignupError('Passwords do not match');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showSignupError('Password must be at least 6 characters');
+                return;
+            }
+            
+            // Check if user already exists
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            if (users.find(u => u.email === email)) {
+                showSignupError('Email already registered');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: Date.now().toString(),
+                name: name,
+                email: email,
+                password: password,
+                balance: 0,
+                balanceLimit: 0,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Save user
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Auto-login
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            loadUserData();
+            showScreen('mainApp');
+            // Show dashboard section by default
+            setTimeout(() => {
+                showSection('dashboard');
+            }, 400);
+        });
+
+        function showLoginError(message) {
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            setTimeout(() => errorDiv.classList.add('hidden'), 5000);
+        }
+
+        function showSignupError(message) {
+            const errorDiv = document.getElementById('signupError');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            setTimeout(() => errorDiv.classList.add('hidden'), 5000);
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showScreen('loginScreen');
+        }
+
+        function loadUserData() {
+            if (!currentUser) return;
+            
+            // Load user-specific data
+            const userData = JSON.parse(localStorage.getItem(`user_${currentUser.id}_data`) || '{}');
+            bills = userData.bills || [];
+            categories = userData.categories || [];
+            
+            // Initialize default categories if none exist
+            if (categories.length === 0) {
+                categories = [
+                    { id: '1', name: 'Food & Dining', color: '#ef4444', icon: '🍔' },
+                    { id: '2', name: 'Transportation', color: '#3b82f6', icon: '🚗' },
+                    { id: '3', name: 'Utilities', color: '#10b981', icon: '💡' },
+                    { id: '4', name: 'Entertainment', color: '#f59e0b', icon: '🎬' },
+                    { id: '5', name: 'Shopping', color: '#8b5cf6', icon: '🛍️' }
+                ];
+                saveUserData();
+            }
+        }
+
+        function saveUserData() {
+            if (!currentUser) return;
+            
+            const userData = {
+                bills: bills,
+                categories: categories
+            };
+            localStorage.setItem(`user_${currentUser.id}_data`, JSON.stringify(userData));
+        }
+
+        function updateDashboard() {
+            if (!currentUser) return;
+            
+            // Update balance displays
+            document.getElementById('balanceDisplay').textContent = `$${currentUser.balance.toFixed(2)}`;
+            document.getElementById('headerBalance').textContent = `$${currentUser.balance.toFixed(2)}`;
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            document.getElementById('profileBalance').textContent = `$${currentUser.balance.toFixed(2)}`;
+            
+            // Update salary display
+            updateSalaryDisplay();
+            
+            // Update current limit display
+            if (currentUser.balanceLimit > 0) {
+                document.getElementById('currentLimit').textContent = `Current limit: $${currentUser.balanceLimit.toFixed(2)}`;
+            }
+            
+            // Update other dashboard elements
+            updateBillsList();
+            updateCategoriesList();
+            updateCharts();
+            checkBalanceWarning();
+        }
+
+        // Placeholder functions for missing functionality
+        function updateBillsList() {
+            const billsList = document.getElementById('billsList');
+            
+            if (!bills || bills.length === 0) {
+                billsList.innerHTML = `
+                    <div class="mobile-card p-6 text-center">
+                        <div class="text-gray-400 text-4xl mb-3">🧾</div>
+                        <h3 class="text-base font-medium text-gray-900 mb-2">No bills yet</h3>
+                        <p class="text-sm text-gray-600 mb-4">Add your first bill to get started</p>
+                        <button onclick="showAddBillModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                            Add Bill
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            billsList.innerHTML = bills.map(bill => `
+                <div class="mobile-card p-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-semibold" 
+                                 style="background-color: ${getCategoryColor(bill.category)}">
+                                ${bill.category.charAt(0)}
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-900">${bill.name}</h3>
+                                <p class="text-xs text-gray-600">${bill.category} • Due: ${formatDate(bill.dueDate)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm font-semibold text-gray-900">$${bill.amount.toFixed(2)}</span>
+                            <button onclick="deleteBill(${bill.id})" class="text-red-600 p-1">
+                                <i class="fas fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateCategoriesList() {
+            // This will be implemented when categories functionality is added
+            console.log('Updating categories list...');
+        }
+
+        function updateCharts() {
+            // Category spending chart
+            const categoryData = {};
+            bills.forEach(bill => {
+                if (!categoryData[bill.category]) {
+                    categoryData[bill.category] = 0;
+                }
+                categoryData[bill.category] += bill.amount;
+            });
+
+            const categoryChartCtx = document.getElementById('categoryChart');
+            if (categoryChartCtx) {
+                if (charts.category) {
+                    charts.category.destroy();
+                }
+                
+                charts.category = new Chart(categoryChartCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(categoryData),
+                        datasets: [{
+                            data: Object.values(categoryData),
+                            backgroundColor: Object.keys(categoryData).map(cat => getCategoryColor(cat)),
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    usePointStyle: true
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Monthly trend chart
+            const monthlyData = {};
+            const currentDate = new Date();
+            
+            // Initialize last 6 months
+            for (let i = 5; i >= 0; i--) {
+                const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1);
+                const monthKey = date.toLocaleDateString('en-US', { month: 'short' });
+                monthlyData[monthKey] = 0;
+            }
+
+            // Calculate monthly totals
+            bills.forEach(bill => {
+                const billDate = new Date(bill.dueDate);
+                if (billDate >= new Date(currentDate.getFullYear(), currentDate.getMonth() - 5, 1)) {
+                    const monthKey = billDate.toLocaleDateString('en-US', { month: 'short' });
+                    if (monthlyData[monthKey] !== undefined) {
+                        monthlyData[monthKey] += bill.amount;
+                    }
+                }
+            });
+
+            const trendChartCtx = document.getElementById('trendChart');
+            if (trendChartCtx) {
+                if (charts.trend) {
+                    charts.trend.destroy();
+                }
+                
+                charts.trend = new Chart(trendChartCtx, {
+                    type: 'line',
+                    data: {
+                        labels: Object.keys(monthlyData),
+                        datasets: [{
+                            label: 'Monthly Spending',
+                            data: Object.values(monthlyData),
+                            borderColor: '#3B82F6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateAnalyticsCharts() {
+            // Income vs Expenses chart
+            const incomeExpenseCtx = document.getElementById('incomeExpenseChart');
+            if (incomeExpenseCtx) {
+                if (charts.incomeExpense) {
+                    charts.incomeExpense.destroy();
+                }
+                
+                const totalExpenses = bills.reduce((sum, bill) => sum + bill.amount, 0);
+                const monthlyIncome = salarySettings.monthly || 0;
+                
+                charts.incomeExpense = new Chart(incomeExpenseCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Income', 'Expenses'],
+                        datasets: [{
+                            data: [monthlyIncome, totalExpenses],
+                            backgroundColor: ['#10B981', '#EF4444'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Monthly trend chart for analytics
+            const monthlyTrendCtx = document.getElementById('monthlyTrendChart');
+            if (monthlyTrendCtx) {
+                if (charts.monthlyTrend) {
+                    charts.monthlyTrend.destroy();
+                }
+                
+                const monthlyTrendData = {};
+                const currentDate = new Date();
+                
+                // Initialize last 12 months
+                for (let i = 11; i >= 0; i--) {
+                    const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1);
+                    const monthKey = date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+                    monthlyTrendData[monthKey] = { income: salarySettings.monthly || 0, expenses: 0 };
+                }
+
+                // Calculate monthly expenses
+                bills.forEach(bill => {
+                    const billDate = new Date(bill.dueDate);
+                    if (billDate >= new Date(currentDate.getFullYear(), currentDate.getMonth() - 11, 1)) {
+                        const monthKey = billDate.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+                        if (monthlyTrendData[monthKey] !== undefined) {
+                            monthlyTrendData[monthKey].expenses += bill.amount;
+                        }
+                    }
+                });
+
+                charts.monthlyTrend = new Chart(monthlyTrendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: Object.keys(monthlyTrendData),
+                        datasets: [{
+                            label: 'Income',
+                            data: Object.values(monthlyTrendData).map(d => d.income),
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: false,
+                            tension: 0.4
+                        }, {
+                            label: 'Expenses',
+                            data: Object.values(monthlyTrendData).map(d => d.expenses),
+                            borderColor: '#EF4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            fill: false,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function checkBalanceWarning() {
+            if (!currentUser) return;
+            
+            const warningDiv = document.getElementById('balanceWarning');
+            const warningLimit = currentUser.balanceLimit || 0;
+            
+            if (warningLimit > 0 && currentUser.balance < warningLimit) {
+                document.getElementById('warningLimit').textContent = warningLimit.toFixed(2);
+                warningDiv.classList.remove('hidden');
+            } else {
+                warningDiv.classList.add('hidden');
+            }
+        }
+
+        // Navigation functions
+        function showSection(sectionName) {
+            // Hide all sections
+            const sections = ['dashboardSection', 'billsSection', 'categoriesSection', 'analyticsSection', 'salarySection', 'profileSection'];
+            sections.forEach(section => {
+                document.getElementById(section).classList.add('hidden');
+            });
+            
+            // Show target section
+            document.getElementById(sectionName + 'Section').classList.remove('hidden');
+            
+            // Update navigation active state
+            document.querySelectorAll('.bottom-nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-section="${sectionName}"]`).classList.add('active');
+            
+            // Update charts when showing analytics section
+            if (sectionName === 'analytics') {
+                setTimeout(() => updateAnalyticsCharts(), 100);
+            }
+        }
+
+        // Helper functions
+        function getCategoryColor(category) {
+            const colors = {
+                'Utilities': '#3B82F6',
+                'Rent': '#EF4444',
+                'Groceries': '#10B981',
+                'Transportation': '#F59E0B',
+                'Entertainment': '#8B5CF6',
+                'Healthcare': '#F59E0B',
+                'Insurance': '#6B7280',
+                'Other': '#6B7280'
+            };
+            return colors[category] || '#6B7280';
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        // Modal functions
+        function showAddBillModal() {
+            console.log('Opening add bill modal');
+            
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 modal-backdrop flex items-end z-50';
+            modal.innerHTML = `
+                <div class="modal-content w-full max-h-[80vh]">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Add New Bill</h3>
+                            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <form id="addBillForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Bill Name</label>
+                                <input type="text" id="billName" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                       placeholder="Electricity Bill">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                                <input type="number" id="billAmount" step="0.01" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                       placeholder="125.50">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                                <select id="billCategory" required 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Select Category</option>
+                                    <option value="Utilities">Utilities</option>
+                                    <option value="Rent">Rent</option>
+                                    <option value="Groceries">Groceries</option>
+                                    <option value="Transportation">Transportation</option>
+                                    <option value="Entertainment">Entertainment</option>
+                                    <option value="Healthcare">Healthcare</option>
+                                    <option value="Insurance">Insurance</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Due Date</label>
+                                <input type="date" id="billDueDate" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            
+                            <div class="flex space-x-3 pt-4">
+                                <button type="button" onclick="closeModal()" 
+                                        class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg font-medium">
+                                    Cancel
+                                </button>
+                                <button type="submit" 
+                                        class="flex-1 bg-blue-600 text-white py-3 rounded-lg font-medium">
+                                    Add Bill
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            const modalsContainer = document.getElementById('modals');
+            if (!modalsContainer) {
+                console.error('Modals container not found!');
+                alert('Error: Modal container not found');
+                return;
+            }
+            
+            modalsContainer.appendChild(modal);
+            console.log('Modal created and added to DOM');
+            
+            document.getElementById('addBillForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addBill();
+            });
+        }
+
+        function addBill() {
+            try {
+                const name = document.getElementById('billName').value;
+                const amount = parseFloat(document.getElementById('billAmount').value);
+                const category = document.getElementById('billCategory').value;
+                const dueDate = document.getElementById('billDueDate').value;
+                
+                console.log('Adding bill:', { name, amount, category, dueDate });
+                
+                if (!currentUser) {
+                    alert('Please login first');
+                    return;
+                }
+                
+                if (!name || !amount || !category || !dueDate) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+                
+                if (isNaN(amount) || amount <= 0) {
+                    alert('Please enter a valid amount');
+                    return;
+                }
+                
+                if (amount > currentUser.balance) {
+                    alert('Insufficient balance for this bill!');
+                    return;
+                }
+                
+                const newBill = {
+                    id: Date.now(),
+                    name: name,
+                    amount: amount,
+                    category: category,
+                    dueDate: dueDate
+                };
+                
+                bills.push(newBill);
+                currentUser.balance -= amount;
+                
+                saveUserData();
+                updateDashboard();
+                updateBillsList();
+                closeModal();
+                
+                // Show success feedback
+                alert('Bill added successfully!');
+                if ('vibrate' in navigator) {
+                    navigator.vibrate(100);
+                }
+            } catch (error) {
+                console.error('Error adding bill:', error);
+                alert('Error adding bill: ' + error.message);
+            }
+        }
+
+        function deleteBill(billId) {
+            if (confirm('Delete this bill?')) {
+                const billIndex = bills.findIndex(bill => bill.id === billId);
+                if (billIndex !== -1) {
+                    currentUser.balance += bills[billIndex].amount;
+                    bills.splice(billIndex, 1);
+                    
+                    saveUserData();
+                    updateDashboard();
+                    updateBillsList();
+                    
+                    // Show success feedback
+                    if ('vibrate' in navigator) {
+                        navigator.vibrate(50);
+                    }
+                }
+            }
+        }
+
+        function closeModal() {
+            const modals = document.getElementById('modals');
+            modals.innerHTML = '';
+        }
+
+        function showAddCategoryModal() {
+            alert('Add Category functionality will be implemented');
+        }
+
+        // Salary functions (implemented)
+        function setMonthlySalary() {
+            const amount = parseFloat(document.getElementById('monthlySalaryInput').value);
+            const day = parseInt(document.getElementById('salaryDay').value);
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid salary amount');
+                return;
+            }
+            
+            if (!day || day < 1 || day > 31) {
+                alert('Please enter a valid day of month (1-31)');
+                return;
+            }
+            
+            if (!currentUser) {
+                alert('Please login first');
+                return;
+            }
+            
+            // Save salary settings
+            currentUser.monthlySalary = amount;
+            currentUser.salaryDay = day;
+            currentUser.salaryType = 'monthly';
+            
+            // Update user data
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser;
+                localStorage.setItem('users', JSON.stringify(users));
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            }
+            
+            // Clear inputs
+            document.getElementById('monthlySalaryInput').value = '';
+            document.getElementById('salaryDay').value = '';
+            
+            alert(`Monthly salary of $${amount.toFixed(2)} set for day ${day} of each month`);
+            updateSalaryDisplay();
+        }
+
+        function setYearlySalary() {
+            const amount = parseFloat(document.getElementById('yearlySalaryInput').value);
+            const month = parseInt(document.getElementById('salaryMonth').value);
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid salary amount');
+                return;
+            }
+            
+            if (!currentUser) {
+                alert('Please login first');
+                return;
+            }
+            
+            // Save salary settings
+            currentUser.yearlySalary = amount;
+            currentUser.salaryMonth = month;
+            currentUser.salaryType = 'yearly';
+            
+            // Update user data
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser;
+                localStorage.setItem('users', JSON.stringify(users));
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            }
+            
+            // Clear input
+            document.getElementById('yearlySalaryInput').value = '';
+            
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            alert(`Yearly salary of $${amount.toFixed(2)} set for ${monthNames[month - 1]} each year`);
+            updateSalaryDisplay();
+        }
+
+        function updateSalaryDisplay() {
+            if (!currentUser) return;
+            
+            const salaryDiv = document.getElementById('currentSalarySettings');
+            if (currentUser.salaryType === 'monthly') {
+                salaryDiv.innerHTML = `
+                    <div class="mobile-card p-4 mb-4">
+                        <h3 class="text-sm font-semibold text-gray-900 mb-2">Current Salary Settings</h3>
+                        <div class="text-sm text-gray-600">
+                            <div>Monthly Salary: $${currentUser.monthlySalary?.toFixed(2) || 'Not set'}</div>
+                            <div>Payment Day: ${currentUser.salaryDay || 'Not set'}</div>
+                        </div>
+                    </div>
+                `;
+            } else if (currentUser.salaryType === 'yearly') {
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                salaryDiv.innerHTML = `
+                    <div class="mobile-card p-4 mb-4">
+                        <h3 class="text-sm font-semibold text-gray-900 mb-2">Current Salary Settings</h3>
+                        <div class="text-sm text-gray-600">
+                            <div>Yearly Salary: $${currentUser.yearlySalary?.toFixed(2) || 'Not set'}</div>
+                            <div>Payment Month: ${monthNames[currentUser.salaryMonth - 1] || 'Not set'}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                salaryDiv.innerHTML = `
+                    <div class="mobile-card p-4 mb-4">
+                        <h3 class="text-sm font-semibold text-gray-900 mb-2">Salary Settings</h3>
+                        <div class="text-sm text-gray-600">No salary settings configured</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Profile functions (implemented)
+        function updateBalance() {
+            const newBalance = parseFloat(document.getElementById('newBalance').value);
+            
+            if (!newBalance || isNaN(newBalance) || newBalance < 0) {
+                alert('Please enter a valid balance amount');
+                return;
+            }
+            
+            if (!currentUser) {
+                alert('Please login first');
+                return;
+            }
+            
+            // Update balance
+            currentUser.balance = newBalance;
+            
+            // Update user data in localStorage
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser;
+                localStorage.setItem('users', JSON.stringify(users));
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            }
+            
+            // Clear input
+            document.getElementById('newBalance').value = '';
+            
+            // Update dashboard
+            updateDashboard();
+            
+            alert(`Balance updated to $${newBalance.toFixed(2)}`);
+        }
+
+        function setBalanceLimit() {
+            const limit = parseFloat(document.getElementById('balanceLimitInput').value);
+            
+            if (!limit || isNaN(limit) || limit < 0) {
+                alert('Please enter a valid limit amount');
+                return;
+            }
+            
+            if (!currentUser) {
+                alert('Please login first');
+                return;
+            }
+            
+            // Update balance limit
+            currentUser.balanceLimit = limit;
+            
+            // Update user data in localStorage
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser;
+                localStorage.setItem('users', JSON.stringify(users));
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            }
+            
+            // Clear input
+            document.getElementById('balanceLimitInput').value = '';
+            
+            // Update dashboard and limit display
+            updateDashboard();
+            document.getElementById('currentLimit').textContent = `Current limit: $${limit.toFixed(2)}`;
+            
+            alert(`Balance warning limit set to $${limit.toFixed(2)}`);
+        }
+    </script>
 </body>
 </html>
